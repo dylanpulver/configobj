@@ -1142,6 +1142,14 @@ class TestQuotes:
         open_quote = ' "\' '
         self.assert_bad_quote_message(i, open_quote, multiline=False)
         
+    @pytest.mark.parametrize('delimiter', ["'''", '"""'])
+    def test_write_value_containing_triple_quote(self, delimiter):
+        value = 'first\nembedded %s text\nlast' % delimiter
+        stream = io.BytesIO()
+        ConfigObj({'message': value}).write(stream)
+        stream.seek(0)
+        assert ConfigObj(stream)['message'] == value
+
     def test_handle_multiple_bad_quote_values(self):
         testconfig5 = '''
         config = "hello   # comment
